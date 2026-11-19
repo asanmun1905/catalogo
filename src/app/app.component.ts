@@ -1,11 +1,13 @@
 import { Component, inject, OnInit } from '@angular/core';
+import { JsonPipe } from '@angular/common';
+import { FormsModule, NgForm } from '@angular/forms';
 import { RouterOutlet } from '@angular/router';
 import { CatalogoService } from './services/games.service';
 import { Videojuego } from './models/game';
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet],
+  imports: [RouterOutlet, FormsModule, JsonPipe],
   templateUrl: './app.component.html',
   styleUrl: './app.component.css',
 })
@@ -21,6 +23,9 @@ export class AppComponent implements OnInit {
   elementosPorPagina = 5;
   totalVideojuegos = 0;
   totalPaginas = 0;
+
+  videojuego: Videojuego = this.crearVideojuegoVacio();
+  mensajeGuardado = '';
 
   ngOnInit(): void {
     this.cargarVideojuegos();
@@ -82,5 +87,49 @@ export class AppComponent implements OnInit {
     this.catalogoService.obtenerVideojuegosPorPrecio(minimo, maximo).subscribe(videojuegos => {
       this.videojuegos = videojuegos;
     });
+  }
+
+  guardarVideojuego(formulario: NgForm): void {
+    if (formulario.invalid) {
+      return;
+    }
+
+    const esEdicion = !!this.videojuego.id;
+    const peticion = esEdicion
+      ? this.catalogoService.actualizarVideojuego(this.videojuego)
+      : this.catalogoService.crearVideojuego(this.videojuego);
+
+    peticion.subscribe(guardado => {
+      this.mensajeGuardado = esEdicion
+        ? `«${guardado.title}» se ha actualizado correctamente.`
+        : `«${guardado.title}» se ha creado con el id ${guardado.id}.`;
+      this.cargarVideojuegos();
+      this.reiniciarFormulario(formulario);
+    });
+  }
+
+  editarVideojuego(videojuego: Videojuego): void {
+    this.mensajeGuardado = '';
+    this.videojuego = { ...videojuego };
+  }
+
+  cancelarEdicion(formulario: NgForm): void {
+    this.mensajeGuardado = '';
+    this.reiniciarFormulario(formulario);
+  }
+
+  private reiniciarFormulario(formulario: NgForm): void {
+    this.videojuego = this.crearVideojuegoVacio();
+    formulario.resetForm(this.crearVideojuegoVacio());
+  }
+
+  private crearVideojuegoVacio(): Videojuego {
+    return {
+      title: '',
+      genre: '',
+      platform: '',
+      price: 0,
+      stock: 0
+    };
   }
 }

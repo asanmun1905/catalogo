@@ -11,6 +11,212 @@
     </div>
   </header>
 
+  <section class="gestion mb-8 rounded-2xl border border-[#e5dfd2] bg-white p-5 shadow-[0_8px_24px_rgba(54,48,34,0.04)] sm:p-6">
+    <div class="mb-5">
+      <p class="text-xs font-bold uppercase tracking-[0.16em] text-[#9b684e]">Gestión de videojuegos</p>
+      <h2 class="mt-1 font-serif text-xl font-bold text-[#26352f]">
+        @if (videojuego.id) {
+          Editando «{{ videojuego.title }}» (id {{ videojuego.id }})
+        } @else {
+          Añadir un videojuego
+        }
+      </h2>
+    </div>
+
+    <form #formularioVideojuego="ngForm" (ngSubmit)="guardarVideojuego(formularioVideojuego)" novalidate>
+      <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
+        <div class="sm:col-span-2 xl:col-span-1">
+          <label for="form-titulo" class="mb-2 block text-sm font-semibold text-[#46564d]">Título</label>
+          <input
+            id="form-titulo"
+            type="text"
+            name="title"
+            placeholder="Ej. Arena"
+            [(ngModel)]="videojuego.title"
+            required
+            minlength="3"
+            maxlength="40"
+            #titulo="ngModel"
+            class="campo"
+            [class.invalid-control]="titulo.invalid && (titulo.dirty || titulo.touched)"
+            [class.valid-control]="titulo.valid && titulo.dirty"
+          >
+          @if (titulo.invalid && (titulo.dirty || titulo.touched)) {
+            @if (titulo.errors?.['required']) {
+              <p class="mensaje-error">El título es obligatorio.</p>
+            }
+            @if (titulo.errors?.['minlength']) {
+              <p class="mensaje-error">El título debe tener al menos 3 caracteres.</p>
+            }
+            @if (titulo.errors?.['maxlength']) {
+              <p class="mensaje-error">El título no puede superar los 40 caracteres.</p>
+            }
+          }
+        </div>
+
+        <div>
+          <label for="form-genero" class="mb-2 block text-sm font-semibold text-[#46564d]">Género</label>
+          <select
+            id="form-genero"
+            name="genre"
+            [(ngModel)]="videojuego.genre"
+            required
+            #genero="ngModel"
+            class="campo"
+            [class.invalid-control]="genero.invalid && (genero.dirty || genero.touched)"
+            [class.valid-control]="genero.valid && genero.dirty"
+          >
+            <option value="">Selecciona un género</option>
+            <option value="Platform">Platform</option>
+            <option value="Strategy">Strategy</option>
+            <option value="Racing">Racing</option>
+            <option value="RPG">RPG</option>
+            <option value="Action">Action</option>
+            <option value="Adventure">Adventure</option>
+            <option value="Simulation">Simulation</option>
+            <option value="Sports">Sports</option>
+          </select>
+          @if (genero.invalid && (genero.dirty || genero.touched)) {
+            <p class="mensaje-error">Debes seleccionar un género.</p>
+          }
+        </div>
+
+        <div>
+          <label for="form-plataforma" class="mb-2 block text-sm font-semibold text-[#46564d]">Plataforma</label>
+          <select
+            id="form-plataforma"
+            name="platform"
+            [(ngModel)]="videojuego.platform"
+            required
+            #plataforma="ngModel"
+            class="campo"
+            [class.invalid-control]="plataforma.invalid && (plataforma.dirty || plataforma.touched)"
+            [class.valid-control]="plataforma.valid && plataforma.dirty"
+          >
+            <option value="">Selecciona una plataforma</option>
+            <option value="PC">PC</option>
+            <option value="PlayStation">PlayStation</option>
+            <option value="Xbox">Xbox</option>
+            <option value="Switch">Switch</option>
+          </select>
+          @if (plataforma.invalid && (plataforma.dirty || plataforma.touched)) {
+            <p class="mensaje-error">Debes seleccionar una plataforma.</p>
+          }
+        </div>
+
+        <div>
+          <label for="form-precio" class="mb-2 block text-sm font-semibold text-[#46564d]">Precio (€)</label>
+          <input
+            id="form-precio"
+            type="number"
+            name="price"
+            step="0.01"
+            [(ngModel)]="videojuego.price"
+            required
+            min="0.01"
+            max="100"
+            #precio="ngModel"
+            class="campo"
+            [class.invalid-control]="precio.invalid && (precio.dirty || precio.touched)"
+            [class.valid-control]="precio.valid && precio.dirty"
+          >
+          @if (precio.invalid && (precio.dirty || precio.touched)) {
+            @if (precio.errors?.['required']) {
+              <p class="mensaje-error">Precio obligatorio.</p>
+            }
+            @if (precio.errors?.['min']) {
+              <p class="mensaje-error">El precio debe ser superior a 0.</p>
+            }
+            @if (precio.errors?.['max']) {
+              <p class="mensaje-error">El precio no puede superar 100 €.</p>
+            }
+          }
+        </div>
+
+        <div>
+          <label for="form-stock" class="mb-2 block text-sm font-semibold text-[#46564d]">Stock</label>
+          <input
+            id="form-stock"
+            type="number"
+            name="stock"
+            [(ngModel)]="videojuego.stock"
+            required
+            min="0"
+            max="999"
+            #stock="ngModel"
+            class="campo"
+            [class.invalid-control]="stock.invalid && (stock.dirty || stock.touched)"
+            [class.valid-control]="stock.valid && stock.dirty"
+          >
+          @if (stock.invalid && (stock.dirty || stock.touched)) {
+            @if (stock.errors?.['required']) {
+              <p class="mensaje-error">El stock es obligatorio.</p>
+            }
+            @if (stock.errors?.['min']) {
+              <p class="mensaje-error">El stock no puede ser negativo.</p>
+            }
+            @if (stock.errors?.['max']) {
+              <p class="mensaje-error">El stock no puede superar 999 unidades.</p>
+            }
+          }
+        </div>
+      </div>
+
+      <div class="mt-5 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div class="text-sm">
+          @if (formularioVideojuego.invalid && formularioVideojuego.dirty) {
+            <p class="aviso aviso--error">⚠ Existen campos pendientes de corregir.</p>
+          }
+          @if (formularioVideojuego.valid && formularioVideojuego.dirty) {
+            <p class="aviso aviso--ok">✓ Formulario preparado para guardar.</p>
+          }
+          @if (mensajeGuardado && formularioVideojuego.pristine) {
+            <p class="aviso aviso--ok">{{ mensajeGuardado }}</p>
+          }
+        </div>
+
+        <div class="flex gap-3">
+          <button
+            type="button"
+            (click)="cancelarEdicion(formularioVideojuego)"
+            class="rounded-xl border border-[#d6d2c7] px-4 py-2.5 text-sm font-semibold text-[#46564d] transition hover:border-[#59705e] hover:bg-[#f4f6f1] focus:outline-none focus:ring-2 focus:ring-[#59705e]"
+          >
+            Cancelar
+          </button>
+          <button
+            type="submit"
+            [disabled]="formularioVideojuego.invalid"
+            class="rounded-xl bg-[#30483a] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#24392d] focus:outline-none focus:ring-2 focus:ring-[#59705e] focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-40"
+          >
+            @if (videojuego.id) {
+              Actualizar
+            } @else {
+              Crear
+            }
+          </button>
+        </div>
+      </div>
+    </form>
+
+    <details class="mt-5 rounded-xl bg-[#f4f0e7] px-4 py-3 text-sm text-[#46564d]">
+      <summary class="cursor-pointer font-semibold">Inspeccionar la validación</summary>
+      <pre class="mt-3 overflow-x-auto text-xs leading-5">
+Formulario válido: {{ formularioVideojuego.valid }}
+Formulario dirty: {{ formularioVideojuego.dirty }}
+Formulario touched: {{ formularioVideojuego.touched }}
+
+Título válido: {{ titulo.valid }}
+Título dirty: {{ titulo.dirty }}
+Título touched: {{ titulo.touched }}
+Errores título: {{ titulo.errors | json }}
+
+Precio válido: {{ precio.valid }}
+Errores precio: {{ precio.errors | json }}
+
+Modelo: {{ videojuego | json }}</pre>
+    </details>
+  </section>
+
   <section class="mb-8 rounded-2xl border border-[#e5dfd2] bg-white p-5 shadow-[0_8px_24px_rgba(54,48,34,0.04)] sm:p-6">
     <div class="mb-5">
       <h2 class="font-serif text-xl font-bold text-[#26352f]">Encuentra tu juego</h2>
@@ -91,6 +297,16 @@
             <p class="juego__meta mt-1 text-sm text-[#7b8178]">{{ videojuego.genre }} <span class="px-1 text-[#c2b9a8]">·</span> {{ videojuego.platform }}</p>
           </div>
           <span class="juego__precio shrink-0 rounded-lg bg-[#f5eee2] px-2.5 py-1 text-sm font-bold text-[#a75c3d]">{{ videojuego.price }} €</span>
+        </div>
+        <div class="mt-3 flex items-center justify-between border-t border-[#eee8dc] px-1 pt-3">
+          <span class="juego__stock text-sm text-[#7b8178]">Stock {{ videojuego.stock }}</span>
+          <button
+            type="button"
+            (click)="editarVideojuego(videojuego)"
+            class="rounded-lg border border-[#d6d2c7] px-3 py-1.5 text-sm font-semibold text-[#46564d] transition hover:border-[#59705e] hover:bg-[#f4f6f1] focus:outline-none focus:ring-2 focus:ring-[#59705e]"
+          >
+            Editar
+          </button>
         </div>
       </article>
     } @empty {

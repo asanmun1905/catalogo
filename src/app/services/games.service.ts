@@ -44,4 +44,12 @@ export class CatalogoService {
 
     return this.clienteHttp.get<Videojuego[]>(this.urlApi, { params: parametros });
   }
+
+  crearVideojuego(videojuego: Videojuego): Observable<Videojuego> {
+    return this.clienteHttp.post<Videojuego>(this.urlApi, videojuego);
+  }
+
+  actualizarVideojuego(videojuego: Videojuego): Observable<Videojuego> {
+    return this.clienteHttp.put<Videojuego>(`${this.urlApi}/${videojuego.id}`, videojuego);
+  }
 }
