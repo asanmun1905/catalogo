@@ -53,3 +53,59 @@
 
 18. **¿Por qué volver a la página 1 al modificar un filtro?**
     Porque con el nuevo filtro puede haber menos resultados y la página actual podría no existir (estar en la página 3 y que solo haya 2 juegos RPG). Reiniciar a 1 garantiza una petición válida.
+
+
+---
+
+# Actividad — Gestión de videojuegos (Template-Driven): cuestiones finales
+
+1. **¿Qué proporciona FormsModule?**
+   Las directivas de los formularios Template-Driven: ngModel, ngForm, ngSubmit y los validadores declarativos del HTML (required, minlength, maxlength, min, max).
+
+2. **¿Qué función tiene `[(ngModel)]`?**
+   Hace two-way data binding: el valor del modelo se muestra en la vista y lo que escribe el usuario actualiza el modelo. Además registra el campo como control del formulario para que Angular lo valide.
+
+3. **¿Por qué es necesario utilizar `name`?**
+   Porque ngModel dentro de un <form> se registra en el ngForm usando name como identificador del control. Sin name, Angular lanza un error.
+
+4. **¿Qué representa `#gameForm="ngForm"`?**
+   Una referencia a la directiva NgForm. Permite consultar el estado global del formulario (valid, invalid, dirty, submitted) y usar métodos como resetForm().
+
+5. **¿Qué representa `#title="ngModel"`?**
+   Una referencia al control concreto de ese campo. Permite consultar su estado (valid, dirty, touched) y sus errores (errors).
+
+6. **¿Qué diferencia existe entre `valid` e `invalid`?**
+   valid: el campo cumple todas las reglas de validación. invalid: existe al menos un error de validación.
+
+7. **¿Qué diferencia existe entre `pristine` y `dirty`?**
+   pristine: el usuario todavía no ha modificado el valor. dirty: el usuario ya lo ha cambiado.
+
+8. **¿Qué diferencia existe entre `untouched` y `touched`?**
+   untouched: el usuario todavía no ha entrado y salido del campo (blur). touched: ya ha interactuado con él y lo ha abandonado.
+
+9. **¿Qué información contiene `errors`?**
+   Un objeto con los errores de validación activos, por ejemplo { required: true } o { minlength: { requiredLength: 3, actualLength: 2 } }. Es null si no hay errores.
+
+10. **¿Por qué utilizamos normalmente `invalid && (dirty || touched)` para mostrar errores?**
+   Para no mostrar errores en un formulario recién abierto. Solo aparecen cuando el campo es inválido y el usuario ya ha interactuado con él (lo ha modificado o ha salido del campo).
+
+11. **¿Por qué los mensajes desaparecen automáticamente al corregir un dato?**
+   Porque ngModel actualiza el modelo al escribir, Angular vuelve a ejecutar los validadores, errors cambia y el @if se reevalúa automáticamente, ocultando el mensaje.
+
+12. **¿Por qué el botón puede habilitarse automáticamente cuando cambia el formulario?**
+   Porque [disabled]="gameForm.invalid" está enlazado al estado del formulario, que Angular recalcula cada vez que cambia un campo. Al volverse válido, el botón se habilita solo.
+
+13. **¿Qué ventaja tiene utilizar `ngSubmit` frente a escuchar únicamente el click de un botón?**
+   ngSubmit responde a cualquier envío del formulario (también con la tecla Enter), mantiene la semántica del <form> y evita depender de un click concreto en un botón.
+
+14. **¿Qué operación HTTP se utiliza para crear un videojuego?**
+   POST (POST /games).
+
+15. **¿Qué operación se utiliza para actualizarlo?**
+   PUT (PUT /games/:id).
+
+16. **¿Por qué utilizamos `gameForm.resetForm()` después de guardar?**
+   Porque vaciar el objeto no devuelve los controles a pristine y untouched. resetForm() restaura los valores iniciales y el estado lógico y visual del formulario, de modo que no aparezcan errores en el formulario vacío.
+
+17. **¿Qué diferencia existe entre la validación reactiva utilizada en esta actividad y los Reactive Forms de Angular?**
+   En esta práctica (Template-Driven) el estado lo mantiene ngModel y los validadores se declaran sobre todo en el HTML, de forma que la plantilla reacciona al estado. En Reactive Forms el modelo se define explícitamente en TypeScript con FormControl/FormGroup y Validators.
