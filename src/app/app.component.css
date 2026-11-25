@@ -19,12 +19,12 @@
   box-shadow: 0 0 0 3px rgba(89, 112, 94, 0.15);
 }
 
-.invalid-control {
+.invalid {
   border: 2px solid #c0392b;
   background-color: #fdf3f1;
 }
 
-.invalid-control:focus {
+.invalid:focus {
   border-color: #c0392b;
   box-shadow: 0 0 0 3px rgba(192, 57, 43, 0.15);
 }
