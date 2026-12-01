@@ -1,13 +1,13 @@
 import { Component, inject, OnInit } from '@angular/core';
 import { JsonPipe } from '@angular/common';
-import { FormsModule, NgForm } from '@angular/forms';
+import { FormControl, FormGroup, FormGroupDirective, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterOutlet } from '@angular/router';
 import { CatalogoService } from './services/games.service';
 import { Videojuego } from './models/game';
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, FormsModule, JsonPipe],
+  imports: [RouterOutlet, ReactiveFormsModule, JsonPipe],
   templateUrl: './app.component.html',
   styleUrl: './app.component.css',
 })
@@ -24,8 +24,33 @@ export class AppComponent implements OnInit {
   totalVideojuegos = 0;
   totalPaginas = 0;
 
-  videojuego: Videojuego = this.crearVideojuegoVacio();
+  // Fuente de verdad del formulario: el FormGroup (antes, el objeto `videojuego` + ngModel)
+  formularioVideojuego = new FormGroup({
+    title: new FormControl('', {
+      nonNullable: true,
+      validators: [Validators.required, Validators.minLength(3), Validators.maxLength(40)]
+    }),
+    genre: new FormControl('', {
+      nonNullable: true,
+      validators: [Validators.required]
+    }),
+    platform: new FormControl('', {
+      nonNullable: true,
+      validators: [Validators.required]
+    }),
+    price: new FormControl(0, {
+      nonNullable: true,
+      validators: [Validators.required, Validators.min(0.01), Validators.max(100)]
+    }),
+    stock: new FormControl(0, {
+      nonNullable: true,
+      validators: [Validators.required, Validators.min(0), Validators.max(999), Validators.pattern(/^\d+$/)]
+    })
+  });
+
+  idEdicion: number | null = null;
   mensajeGuardado = '';
+  mensajeError = '';
 
   ngOnInit(): void {
     this.cargarVideojuegos();
@@ -89,47 +114,48 @@ export class AppComponent implements OnInit {
     });
   }
 
-  guardarVideojuego(formulario: NgForm): void {
-    if (formulario.invalid) {
-      return;
+  guardarVideojuego(formulario: FormGroupDirective): void {
+    this.formularioVideojuego.markAllAsTouched();
+
+    if (this.formularioVideojuego.invalid) {
+      return; // no se contacta con JSON Server
     }
 
-    const esEdicion = !!this.videojuego.id;
+    const datos = this.formularioVideojuego.getRawValue();
+    const esEdicion = this.idEdicion !== null;
     const peticion = esEdicion
-      ? this.catalogoService.actualizarVideojuego(this.videojuego)
-      : this.catalogoService.crearVideojuego(this.videojuego);
+      ? this.catalogoService.actualizarVideojuego({ ...datos, id: this.idEdicion! })
+      : this.catalogoService.crearVideojuego(datos);
 
-    peticion.subscribe(guardado => {
-      this.mensajeGuardado = esEdicion
-        ? `«${guardado.title}» se ha actualizado correctamente.`
-        : `«${guardado.title}» se ha creado con el id ${guardado.id}.`;
-      this.cargarVideojuegos();
-      this.reiniciarFormulario(formulario);
+    peticion.subscribe({
+      next: guardado => {
+        this.mensajeError = '';
+        this.mensajeGuardado = esEdicion
+          ? `«${guardado.title}» se ha actualizado correctamente.`
+          : `«${guardado.title}» se ha creado con el id ${guardado.id}.`;
+        this.cargarVideojuegos();
+        this.idEdicion = null;
+        formulario.resetForm(); // restaura valores iniciales, estados y submitted
+      },
+      error: () => {
+        // Se conservan los valores y el estado del formulario
+        this.mensajeGuardado = '';
+        this.mensajeError = 'No se ha podido guardar el videojuego. Comprueba que JSON Server está en marcha.';
+      }
     });
   }
 
   editarVideojuego(videojuego: Videojuego): void {
     this.mensajeGuardado = '';
-    this.videojuego = { ...videojuego };
+    this.mensajeError = '';
+    this.idEdicion = videojuego.id ?? null;
+    this.formularioVideojuego.patchValue(videojuego);
   }
 
-  cancelarEdicion(formulario: NgForm): void {
+  limpiar(formulario: FormGroupDirective): void {
     this.mensajeGuardado = '';
-    this.reiniciarFormulario(formulario);
-  }
-
-  private reiniciarFormulario(formulario: NgForm): void {
-    this.videojuego = this.crearVideojuegoVacio();
-    formulario.resetForm(this.crearVideojuegoVacio());
-  }
-
-  private crearVideojuegoVacio(): Videojuego {
-    return {
-      title: '',
-      genre: '',
-      platform: '',
-      price: 0,
-      stock: 0
-    };
+    this.mensajeError = '';
+    this.idEdicion = null;
+    formulario.resetForm(); // limpia controles y submitted
   }
 }

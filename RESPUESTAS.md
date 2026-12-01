@@ -109,3 +109,19 @@
 
 17. **¿Qué diferencia existe entre la validación reactiva utilizada en esta actividad y los Reactive Forms de Angular?**
    En esta práctica (Template-Driven) el estado lo mantiene ngModel y los validadores se declaran sobre todo en el HTML, de forma que la plantilla reacciona al estado. En Reactive Forms el modelo se define explícitamente en TypeScript con FormControl/FormGroup y Validators.
+
+---
+
+# Actividad — Migración a Reactive Forms: autoevaluación final
+
+1. **¿Dónde se encuentra ahora la fuente de verdad de los valores del formulario?**
+   En el `FormGroup` (`formularioVideojuego`) declarado en TypeScript: cada `FormControl` guarda su valor, su estado y sus validadores. Ya no existe el objeto `videojuego` enlazado con `[(ngModel)]`; los datos se obtienen con `getRawValue()`.
+
+2. **¿Por qué `formControlName` no necesita `[(ngModel)]`?**
+   Porque el valor ya vive en el `FormControl`. `formControlName` enlaza el campo HTML con el control del `FormGroup` por su nombre y sincroniza vista y control directamente, sin un modelo intermedio en el componente.
+
+3. **¿Qué diferencia hay entre `invalid`, `touched` y `dirty`?**
+   `invalid`: hay al menos una regla de validación incumplida. `touched`: el usuario ha entrado en el campo y ha salido (blur). `dirty`: el usuario ha cambiado el valor. Son independientes: un campo puede estar `touched` sin ser `dirty`.
+
+4. **¿Qué aportan Git, la Pull Request y el despliegue Preview antes de fusionar `main`?**
+   Git (la rama) aísla el cambio y mantiene `main` operativo. La Pull Request permite revisar las diferencias y comparar ambas soluciones sin fusionar. El Preview publica la rama en una URL propia para probarla antes de tocar producción.
