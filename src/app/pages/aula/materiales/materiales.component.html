@@ -1,0 +1,31 @@
+<h3 class="mt-4 font-serif text-lg font-bold">Materiales disponibles</h3>
+
+<!-- Parámetros de ruta: array de segmentos -->
+<div class="enlaces">
+  <a [routerLink]="['/aula/materiales', 1]">Material 1</a>
+  <a [routerLink]="['/aula/materiales', 7]">Material 7</a>
+  <a [routerLink]="['/aula/materiales', 12]">Material 12</a>
+  <!-- Path + query params combinados -->
+  <a [routerLink]="['/aula/materiales', 12]" [queryParams]="{ origen: 'destacados' }">Material destacado</a>
+</div>
+
+<h3 class="mt-4 font-serif text-lg font-bold">Orden y tipo</h3>
+
+<!-- Query params: sustituyen los que hubiera -->
+<div class="enlaces">
+  <a routerLink="/aula/materiales" [queryParams]="{ orden: 'asc' }">Orden ascendente</a>
+  <a routerLink="/aula/materiales" [queryParams]="{ orden: 'desc' }">Orden descendente</a>
+</div>
+
+<!-- merge: añade tipo sin perder los parámetros existentes -->
+<div class="enlaces">
+  <a [routerLink]="[]" [queryParams]="{ tipo: 'pdf' }" queryParamsHandling="merge">Solo PDF (merge)</a>
+  <a [routerLink]="[]" [queryParams]="{ tipo: 'video' }" queryParamsHandling="merge">Solo vídeo (merge)</a>
+  <!-- Sin merge: sustituye todos los parámetros (se pierde orden) -->
+  <a [routerLink]="[]" [queryParams]="{ tipo: 'pdf' }">Solo PDF (sin merge)</a>
+  <!-- preserve: conserva los parámetros actuales al cambiar de ruta -->
+  <a routerLink="/aula/avisos" queryParamsHandling="preserve">Ir a Avisos (preserve)</a>
+</div>
+
+<p>Orden seleccionado: <strong>{{ orden$ | async }}</strong></p>
+<p>Tipo seleccionado: <strong>{{ tipo$ | async }}</strong></p>

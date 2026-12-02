@@ -14,3 +14,40 @@
     font: inherit;
   }
 }
+
+/* Navegación del portal (routerLinkActive="activo") */
+.menu a {
+  border-radius: 0.5rem;
+  padding: 0.375rem 0.75rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: #46564d;
+  text-decoration: none;
+}
+
+.menu a:hover {
+  background: #e8e4d8;
+}
+
+.menu a.activo {
+  background: #30483a;
+  color: #fff;
+}
+
+.pagina {
+  margin: 0 auto;
+  max-width: 80rem;
+  padding: 1.5rem 1rem;
+}
+
+.pagina a:not(.menu a) {
+  color: #30483a;
+  text-decoration: underline;
+}
+
+.enlaces {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin: 0.75rem 0;
+}

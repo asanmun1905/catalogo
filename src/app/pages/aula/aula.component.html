@@ -1,0 +1,21 @@
+<section class="pagina">
+  <h2 class="font-serif text-xl font-bold">Aula virtual</h2>
+
+  <!-- Menú propio del aula: enlaces relativos a /aula -->
+  <nav class="menu mt-3 flex flex-wrap gap-2" aria-label="Navegación del aula">
+    <a routerLink="materiales" routerLinkActive="activo">Materiales</a>
+    <a routerLink="avisos" routerLinkActive="activo">Avisos</a>
+  </nav>
+
+  <div class="enlaces text-sm">
+    <!-- Absoluto: siempre parte de la raíz -->
+    <a routerLink="/inicio">Ir a Inicio (absoluto)</a>
+    <!-- Relativo: sube un nivel desde /aula y entra en /ayuda -->
+    <a routerLink="../ayuda">Ir a Ayuda (relativo con ../)</a>
+  </div>
+
+  <hr class="border-[#e5dfd2]">
+
+  <!-- Segundo router-outlet: aquí se pintan las vistas hijas -->
+  <router-outlet />
+</section>

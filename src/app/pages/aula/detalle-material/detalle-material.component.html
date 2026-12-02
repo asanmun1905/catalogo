@@ -1,0 +1,11 @@
+<h3 class="mt-4 font-serif text-lg font-bold">Detalle del material</h3>
+<p>Identificador: <strong>{{ id$ | async }}</strong></p>
+<p>Origen: <strong>{{ origen$ | async }}</strong></p>
+
+<div class="enlaces">
+  <a [routerLink]="['/aula/materiales', 1]">Material 1</a>
+  <a [routerLink]="['/aula/materiales', 7]">Material 7</a>
+  <a [routerLink]="['/aula/materiales', 12]">Material 12</a>
+  <!-- Relativo: ../ quita el :id y vuelve a la lista -->
+  <a routerLink="../">Volver a la lista</a>
+</div>
