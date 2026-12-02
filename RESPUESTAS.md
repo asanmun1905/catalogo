@@ -125,3 +125,27 @@
 
 4. **¿Qué aportan Git, la Pull Request y el despliegue Preview antes de fusionar `main`?**
    Git (la rama) aísla el cambio y mantiene `main` operativo. La Pull Request permite revisar las diferencias y comparar ambas soluciones sin fusionar. El Preview publica la rama en una URL propia para probarla antes de tocar producción.
+
+---
+
+# Actividad — Angular Router: rutas, parámetros, redirecciones y lazy loading
+
+**Diferencia entre `routerLink="materiales"` y `routerLink="/materiales"`.**
+`materiales` es relativo: se resuelve desde la ruta del componente donde está escrito (dentro de Aula lleva a `/aula/materiales`). `/materiales` es absoluto: parte de la raíz de la aplicación y apunta a `/materiales`, que no existe y acabaría en la página no encontrada.
+
+**Diferencia entre `snapshot.paramMap` y `paramMap`.**
+`snapshot.paramMap` es una foto de los parámetros al crear el componente y se lee una sola vez; si Angular reutiliza el componente al pasar de `/aula/materiales/7` a `/aula/materiales/12`, no se actualiza. `paramMap` es un Observable que emite cada vez que cambian los parámetros, así que con `async` la plantilla siempre muestra el identificador actual.
+
+**Sustituir, combinar y conservar parámetros de consulta.**
+Sustituir (por defecto): los `queryParams` del enlace reemplazan a los existentes. Combinar (`queryParamsHandling="merge"`): se añaden o actualizan los del enlace y se mantienen los demás. Conservar (`queryParamsHandling="preserve"`): se mantienen los actuales y se ignoran los del enlace; útil al cambiar de ruta sin perderlos.
+
+**Qué devuelve `import()` y en qué se diferencia de una importación estática.**
+Devuelve una `Promise` que se resuelve con el módulo cuando termina de descargarse. La importación estática se resuelve al compilar y su código va en el bundle inicial; `import()` genera un chunk aparte que solo se descarga cuando hace falta.
+
+**Diferencia entre `component` y `loadComponent`.**
+`component` recibe la clase ya importada (bundle inicial). `loadComponent` recibe una función que carga el componente la primera vez que se visita la ruta, y su código queda en un chunk diferido.
+
+**Qué archivo define cada nivel de la jerarquía de rutas.**
+`app.routes.ts` define el primer nivel (redirecciones, inicio, ayuda, aula con `loadChildren`, comodín) y se pinta en el `router-outlet` de `app.component.html`. `aula.routes.ts` define el nivel de Aula (raíz `path: ''` con `AulaComponent` y sus `children`: redirección, `materiales`, `materiales/:id` y `avisos`), que se pintan en el `router-outlet` de `aula.component.html`.
+
+**Diagrama.** `docs/rutas-angular-router.excalidraw` (editable en excalidraw.com) y su imagen `docs/rutas-angular-router.png`.
